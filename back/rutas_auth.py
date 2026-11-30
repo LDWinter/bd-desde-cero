@@ -1,7 +1,7 @@
 """T29 y T30 - Sesion con cookie y proteccion de rutas.
 
 POST /api/auth/login    {email, password}  -> el usuario, o 401
-POST /api/auth/logout                      -> cierra la sesion
+POST /api/auth/logout                      -> cierra la sesion (204 sin cuerpo)
 GET  /api/auth/me                          -> el usuario logueado, o 401
 
 El usuario siempre sale como {id, email, nombre, rol}: nunca la clave ni su hash.
@@ -77,7 +77,7 @@ def login():
 @bp.route("/logout", methods=["POST"])
 def logout():
     session.clear()
-    return jsonify({"ok": True})
+    return "", 204  # sin cuerpo, como los DELETE (el front no lee nada)
 
 
 @bp.route("/me", methods=["GET"])
