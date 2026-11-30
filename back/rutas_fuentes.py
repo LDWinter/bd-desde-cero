@@ -13,8 +13,7 @@ bp = Blueprint("fuentes", __name__)
 # El filtro de borrados va en el ON y no en un WHERE: asi una fuente sin nodos
 # (o con todos borrados) sigue apareciendo, con recordCount = 0.
 SELECT_FUENTES = """
-    SELECT f.id, f.nombre, f.tipo, f.estado,
-           COALESCE(strftime('%d/%m/%Y %H:%M', f.ultima_sync), '') AS ultima_sync,
+    SELECT f.id, f.nombre, f.tipo, f.estado, f.ultima_sync,
            COUNT(n.id) AS cantidad
     FROM fuentes f
     LEFT JOIN nodos n ON n.fuente_id = f.id AND n.borrado = 0
@@ -29,8 +28,7 @@ def _a_source(fila):
         "name": fila["nombre"],
         "type": fila["tipo"],
         "status": fila["estado"],
-        # En la base es ISO; el front lo muestra como "05/10/2026 10:32" ("" si nunca se sincronizo)
-        "lastSync": fila["ultima_sync"],
+        "lastSync": fila["ultima_sync"],  # ISO, o null si nunca se sincronizo
         "recordCount": fila["cantidad"],
     }
 
