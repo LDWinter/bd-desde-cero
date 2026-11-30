@@ -1,11 +1,4 @@
-"""T25 - Base de la aplicacion Flask (patron factory).
-
-Aca se enchufan todas las rutas. Cada archivo de rutas (rutas_nodos.py,
-rutas_fuentes.py, rutas_auth.py) tiene que exponer un Blueprint llamado `bp`.
-
-Levantar:      flask --app app run          (desde la carpeta back/)
-En los tests:  app = crear_app(":memory:")
-"""
+"""Fabrica de la aplicacion Flask. Levantar: flask --app app run (desde back/)."""
 import os
 from importlib import import_module
 
@@ -14,34 +7,27 @@ from werkzeug.exceptions import HTTPException
 
 from db import conectar, crear_esquema
 
-# Archivos de rutas que se enchufan (cada uno expone `bp`)
-MODULOS_DE_RUTAS = ("rutas_nodos", "rutas_fuentes", "rutas_auth", "rutas_historial")
+MODULOS_DE_RUTAS = ("rutas_nodos", "rutas_fuentes", "rutas_auth", "rutas_historial", "rutas_importar")
 
-# Mensajes por defecto en espanol; si una ruta hace abort(409, "texto"), se usa ese texto
 MENSAJES = {
-    400: "Solicitud invalida",
-    401: "Hace falta iniciar sesion",
-    403: "No tenes permiso para hacer esto",
+    400: "Solicitud inválida",
+    401: "Hace falta iniciar sesión",
+    403: "No tenés permiso para hacer esto",
     404: "No encontrado",
-    405: "Metodo no permitido",
+    405: "Método no permitido",
     409: "Conflicto con los datos existentes",
     415: "Formato no soportado",
     500: "Error interno del servidor",
 }
 
 
-def _registrar_rutas(app):
-    for nombre in MODULOS_DE_RUTAS:
-        try:
-            modulo = import_module(nombre)
-        except ModuleNotFoundError as e:
-            if e.name != nombre:
-                raise  # falla un import DENTRO del modulo: no hay que taparlo
-            # Todavia no existe (T26, T28 y T29). Cuando esten las tres, conviene
-            # sacar este try/except para que un archivo mal nombrado de error.
-            app.logger.warning("Todavia no existe %s.py: sus rutas no se registran", nombre)
-            continue
-        app.register_blueprint(modulo.bp)
+def _avisar_si_es_base_vieja(app, conn):
+    """Sin AUTOINCREMENT en nodos.id, tras borrar una fuente un nodo nuevo reusa el id y hereda historial ajeno."""
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'nodos'").fetchone()[0]
+    if "AUTOINCREMENT" not in sql.upper():
+        app.logger.warning(
+            "La base %s es de una versión anterior (nodos.id sin AUTOINCREMENT). Para actualizarla: "
+            "Fuentes → Exportar JSON, cerrar, borrar la base y volver a importar ese archivo.", app.config["RUTA_DB"])
 
 
 def crear_app(ruta_db="base.db"):
@@ -53,12 +39,12 @@ def crear_app(ruta_db="base.db"):
     # Una base en memoria desaparece al cerrar su conexion, asi que en ese caso
     # (los tests) todos los requests comparten una sola conexion, que queda en
     # app.config["CONN"] para que el test pueda cargarle datos.
+    conn = conectar(ruta_db)
+    crear_esquema(conn)
+    _avisar_si_es_base_vieja(app, conn)
     if ruta_db == ":memory:":
-        app.config["CONN"] = conectar(ruta_db)
-        crear_esquema(app.config["CONN"])
+        app.config["CONN"] = conn
     else:
-        conn = conectar(ruta_db)
-        crear_esquema(conn)  # si la base es nueva, crea las tablas
         conn.close()
 
     @app.before_request
@@ -76,7 +62,8 @@ def crear_app(ruta_db="base.db"):
         mensaje = MENSAJES.get(e.code, e.name) if e.description == type(e).description else e.description
         return jsonify({"error": mensaje}), e.code
 
-    _registrar_rutas(app)
+    for nombre in MODULOS_DE_RUTAS:
+        app.register_blueprint(import_module(nombre).bp)
     return app
 
 

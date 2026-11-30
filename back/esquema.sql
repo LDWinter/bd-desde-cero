@@ -1,16 +1,12 @@
--- Esquema SQLite (compartido: avisar a Oziel antes de tocarlo)
 -- Modelo: docs/modelo_relacional.md · Fechas en texto ISO · Las FK necesitan PRAGMA foreign_keys = ON
 -- (lo activa db.py en cada conexión; acá también, para probar con: sqlite3 prueba.db < back/esquema.sql)
 PRAGMA foreign_keys = ON;
 
--- T06 (A) tipos_nodo y fuentes — Listo cuando: el script se ejecuta 2 veces sin error
--- Catálogo de tipos de nodo (EntityType del front)
 CREATE TABLE IF NOT EXISTS tipos_nodo (
     id     INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL UNIQUE
 );
 
--- Orígenes de datos (Source del front)
 -- tipo: tipo de la fuente (CRM, ERP, CSV) → Source.type; NO es FK a tipos_nodo
 -- estado: en minúscula porque el contrato es Source.status: "ok" | "error"
 -- ultima_sync: texto ISO o NULL (el CHECK rechaza fechas que SQLite no puede leer)
@@ -22,8 +18,7 @@ CREATE TABLE IF NOT EXISTS fuentes (
     ultima_sync TEXT CHECK (ultima_sync IS NULL OR datetime(ultima_sync) IS NOT NULL)
 );
 
--- T09 (Oziel) usuarios — Listo cuando: rechaza un email repetido
--- (va antes que nodos porque nodos.creado_por la referencia)
+-- usuarios va antes que nodos porque nodos.creado_por la referencia
 CREATE TABLE IF NOT EXISTS usuarios (
     id         INTEGER PRIMARY KEY,
     email      TEXT NOT NULL UNIQUE,
@@ -33,9 +28,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
     creado     TEXT DEFAULT (datetime('now'))
 );
 
--- T07 (A) nodos — Listo cuando: rechaza un JSON inválido y un tipo inexistente
 CREATE TABLE IF NOT EXISTS nodos (
-    id             INTEGER PRIMARY KEY,
+    -- AUTOINCREMENT: tras borrar una fuente no se reusa el id (el historial apuntaría a otro nodo)
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
     tipo_id        INTEGER NOT NULL REFERENCES tipos_nodo (id),
     fuente_id      INTEGER NOT NULL REFERENCES fuentes (id),
     creado_por     INTEGER REFERENCES usuarios (id),
@@ -46,7 +41,6 @@ CREATE TABLE IF NOT EXISTS nodos (
     borrado        INTEGER NOT NULL DEFAULT 0 CHECK (borrado IN (0, 1))
 );
 
--- T08 (A) relaciones — Listo cuando: rechaza duplicados y lazos
 CREATE TABLE IF NOT EXISTS relaciones (
     id         INTEGER PRIMARY KEY,
     origen_id  INTEGER NOT NULL REFERENCES nodos (id),
@@ -56,7 +50,6 @@ CREATE TABLE IF NOT EXISTS relaciones (
     CHECK (origen_id <> destino_id)
 );
 
--- T10 (Oziel) historial + índice — Listo cuando: se crea sin error
 CREATE TABLE IF NOT EXISTS historial (
     id          INTEGER PRIMARY KEY,
     nodo_id     INTEGER NOT NULL REFERENCES nodos (id),
@@ -70,3 +63,8 @@ CREATE TABLE IF NOT EXISTS historial (
 );
 
 CREATE INDEX IF NOT EXISTS idx_historial_nodo_fecha ON historial (nodo_id, fecha);
+
+-- Sin estos tres, borrar una fuente recorre tablas enteras por cada fila (minutos con decenas de miles de nodos)
+CREATE INDEX IF NOT EXISTS idx_relaciones_destino ON relaciones (destino_id);
+CREATE INDEX IF NOT EXISTS idx_historial_relacion ON historial (relacion_id);
+CREATE INDEX IF NOT EXISTS idx_nodos_fuente ON nodos (fuente_id);
