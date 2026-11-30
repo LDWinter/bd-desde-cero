@@ -33,7 +33,7 @@
 <body>
 <main>
   <h1>Cargar archivos</h1>
-  <p class="sub">CSV, Excel (.xlsx) o JSON. Se pueden elegir varios a la vez: se cargan juntos, todo o nada. · <a href="/">Volver a la app</a></p>
+  <p class="sub">CSV / TSV / TXT con separadores, Excel (.xlsx, .xlsm) o JSON. Se pueden elegir varios a la vez: se cargan juntos, todo o nada. · <a href="/">Volver a la app</a></p>
 
   <div class="card" id="sin-sesion" hidden>
     Hace falta iniciar sesión. <a href="/login">Iniciá sesión</a> y después volvé a esta página.
@@ -41,7 +41,7 @@
 
   <form class="card" id="formulario" hidden>
     <div class="zona" id="zona">Arrastrá los archivos acá o hacé clic para elegirlos
-      <input type="file" id="archivos" name="files" multiple accept=".csv,.xlsx,.json" hidden>
+      <input type="file" id="archivos" name="files" multiple accept=".csv,.tsv,.txt,.xlsx,.xlsm,.json" hidden>
     </div>
     <ul id="lista"></ul>
     <label><input type="checkbox" id="replace"> Reemplazar los datos actuales (borra todo antes de cargar)</label>
@@ -56,7 +56,7 @@
         (si falta, el tipo es el nombre del archivo o de la hoja) y <code>fuente</code>. Las demás columnas son los datos de la entidad.</td></tr>
       <tr><td><b>Relaciones</b></td><td>Columnas <code>origen</code> y <code>destino</code> (id o nombre de la entidad) y
         <code>tipo</code> opcional (por defecto «relacionado con»).</td></tr>
-      <tr><td><b>JSON</b></td><td>El mismo formato que «Importar JSON» y que exporta la app.</td></tr>
+      <tr><td><b>JSON</b></td><td>El mismo formato que exporta la app (Fuentes → Exportar JSON).</td></tr>
     </table>
   </div>
 </main>

@@ -1,4 +1,5 @@
-"""Convierte archivos CSV, Excel (.xlsx) y JSON al formato de POST /api/import ({sources, entities, relationships}).
+"""Convierte archivos CSV / TSV / TXT con separadores, Excel (.xlsx, .xlsm) y JSON al formato de POST /api/import
+({sources, entities, relationships}).
 
 Una tabla (un CSV o una hoja de Excel) es de RELACIONES si tiene columnas de origen y destino; si no, es de ENTIDADES.
 
@@ -23,7 +24,7 @@ import unicodedata
 from datetime import date, datetime, time
 from pathlib import PurePath
 
-EXTENSIONES = (".csv", ".xlsx", ".json")
+EXTENSIONES = (".csv", ".tsv", ".txt", ".xlsx", ".xlsm", ".json")
 TIPO_RELACION_POR_DEFECTO = "relacionado con"
 
 # encabezado normalizado -> campo
@@ -186,7 +187,9 @@ def _leer_json(contenido, nombre, resultado):
         resultado[clave].extend(valor)
 
 
-LECTORES = {".csv": _leer_csv, ".xlsx": _leer_xlsx, ".json": _leer_json}
+# .tsv y .txt son texto con separadores, igual que un CSV (el separador se detecta solo); .xlsm es un .xlsx con macros
+LECTORES = {".csv": _leer_csv, ".tsv": _leer_csv, ".txt": _leer_csv,
+            ".xlsx": _leer_xlsx, ".xlsm": _leer_xlsx, ".json": _leer_json}
 
 
 def desde_archivos(archivos):

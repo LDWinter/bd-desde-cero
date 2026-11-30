@@ -80,18 +80,37 @@ def importar_archivos():
     Campos: `files` (uno o varios archivos; se juntan en una sola importación) y `replace` ("true" o "false").
     El formato de las tablas está en convertir.py y en docs/INTEGRACION.md.
     """
-    archivos = [(f.filename or "archivo", f.read()) for f in request.files.getlist("files") if f]
-    if sum(len(c) for _, c in archivos) > TAMANIO_MAXIMO:
-        return jsonify({"error": "los archivos superan los 20 MB"}), 413
     replace = request.form.get("replace", "false").strip().lower()
     if replace not in ("true", "false"):
         return jsonify({"error": "replace tiene que ser true o false"}), 400
-    try:
-        datos = desde_archivos(archivos)
-    except ErrorDeArchivo as e:
-        return jsonify({"error": str(e)}), 400
+    datos, error = _convertir_subidos()
+    if error:
+        return error
     datos["replace"] = replace == "true"
     return _importar(datos)
+
+
+@bp.post("/api/import/convert")
+@requiere_login
+def convertir_archivos():
+    """Convierte CSV, Excel o JSON subidos al JSON de /api/import SIN guardar nada.
+
+    La usa el botón «Importar archivo» de la web: muestra cuántas entidades y relaciones trae y, al confirmar,
+    manda ese JSON a POST /api/import.
+    """
+    datos, error = _convertir_subidos()
+    return error or (jsonify(datos), 200)
+
+
+def _convertir_subidos():
+    """(datos, None) con los archivos del campo `files`, o (None, respuesta de error)."""
+    archivos = [(f.filename or "archivo", f.read()) for f in request.files.getlist("files") if f]
+    if sum(len(c) for _, c in archivos) > TAMANIO_MAXIMO:
+        return None, (jsonify({"error": "los archivos superan los 20 MB"}), 413)
+    try:
+        return desde_archivos(archivos), None
+    except ErrorDeArchivo as e:
+        return None, (jsonify({"error": str(e)}), 400)
 
 
 @bp.get("/cargar-archivos")

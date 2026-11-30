@@ -1,6 +1,6 @@
 # Guion de la demo: Constructora Andina (docs/ejemplo-obras.json)
 
-Cargar: **Fuentes → Importar JSON** → `ejemplo-obras.json` (trae `replace: true`: reemplaza todo).
+Cargar: **Fuentes → Importar archivo** → `ejemplo-obras.json` (trae `replace: true`: reemplaza todo).
 34 nodos, 41 conexiones. Nodo central: **Constructora Andina S.A.** (tipo Empresa, archivo maestro), unido a las 4 obras.
 
 | Obra | Estado | Plan de acción |

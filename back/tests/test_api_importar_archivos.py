@@ -82,7 +82,7 @@ def test_excel_una_hoja_por_tipo_fechas_y_celdas_vacias():
 
 @pytest.mark.parametrize("archivos, mensaje", [
     ([("a.xls", b"x")], "guardalo como .xlsx"),
-    ([("a.txt", b"x")], "formato no soportado"),
+    ([("a.pdf", b"x")], "formato no soportado"),
     ([("a.csv", b"id,precio\n1,2\n")], "falta la columna «nombre»"),
     ([("a.csv", b"nombre,edad\n,3\n")], "fila 2: el nombre está vacío"),
     ([("a.xlsx", b"no es un zip")], "no es un Excel"),
@@ -148,6 +148,49 @@ def test_replace_invalido_y_sin_archivos(cliente):
     assert _subir(cliente, [("a.csv", b"nombre\nAna\n")], replace="si").status_code == 400
     res = cliente.post("/api/import/files", data={}, content_type="multipart/form-data")
     assert res.status_code == 400 and "ningún archivo" in res.get_json()["error"]
+
+
+def test_convertir_no_guarda_y_devuelve_el_json_de_import(cliente):
+    antes = len(cliente.get("/api/entities").get_json())
+    res = cliente.post("/api/import/convert", content_type="multipart/form-data",
+                       data={"files": (io.BytesIO((DOCS / "ejemplo-universidad.xlsx").read_bytes()), "u.xlsx")})
+    assert res.status_code == 200, res.get_json()
+    datos = res.get_json()
+    assert (len(datos["entities"]), len(datos["relationships"])) == (16, 22)
+    assert len(cliente.get("/api/entities").get_json()) == antes  # no guardó nada
+    # lo que devuelve es exactamente lo que acepta /api/import (así lo usa la web)
+    res = cliente.post("/api/import", json={**datos, "replace": True})
+    assert res.status_code == 201 and res.get_json()["entities"] == 16
+
+
+def test_convertir_error_claro_y_login(cliente):
+    res = cliente.post("/api/import/convert", content_type="multipart/form-data",
+                       data={"files": (io.BytesIO(b"x"), "foto.png")})
+    assert res.status_code == 400 and "formato no soportado" in res.get_json()["error"]
+    anonimo = crear_app(":memory:").test_client()
+    res = anonimo.post("/api/import/convert", content_type="multipart/form-data",
+                       data={"files": (io.BytesIO(b"nombre\nAna\n"), "a.csv")})
+    assert res.status_code == 401
+
+
+@pytest.mark.parametrize("nombre, contenido", [
+    ("gente.tsv", "nombre\tedad\nAna\t29\n".encode()),
+    ("gente.txt", "nombre|edad\nAna|29\n".encode()),
+])
+def test_tsv_y_txt_con_separadores(nombre, contenido):
+    (e,) = desde_archivos([(nombre, contenido)])["entities"]
+    assert (e["type"], e["name"], e["data"]) == ("gente", "Ana", {"edad": 29})
+
+
+def test_xlsm_se_lee_como_excel():
+    libro = Workbook()
+    libro.active.title = "Persona"
+    libro.active.append(["nombre"])
+    libro.active.append(["Ana"])
+    salida = io.BytesIO()
+    libro.save(salida)
+    (e,) = desde_archivos([("macros.xlsm", salida.getvalue())])["entities"]
+    assert (e["type"], e["name"]) == ("Persona", "Ana")
 
 
 def test_subir_archivos_pide_login():

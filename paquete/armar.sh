@@ -7,6 +7,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(dirname "$AQUI")"
 TMP="$(mktemp -d)"; DEST="$TMP/KnowledgeSystem"
 (cd "$FRONT" && npm run build)
 rm -rf "$RAIZ/web" && cp -r "$FRONT/dist" "$RAIZ/web"  # de cero: los archivos del build cambian de nombre
+python3 "$AQUI/parche_front.py"  # «Importar archivo» acepta CSV y Excel (ver el script)
 mkdir -p "$DEST/back"
 cp "$RAIZ"/back/{app,convertir,db,formato,historial,nodos,relaciones,semilla,usuarios}.py "$RAIZ"/back/rutas_*.py "$RAIZ"/back/esquema.sql "$DEST/back/"
 cp -r "$RAIZ/back/paginas" "$DEST/back/paginas"

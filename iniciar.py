@@ -31,7 +31,7 @@ app = crear_app(str(BASE))
 
 conn = conectar(str(BASE))
 if conn.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 0:
-    # Solo el usuario de prueba: los datos se cargan desde Fuentes → Importar JSON
+    # Solo el usuario de prueba: los datos se cargan desde Fuentes → Importar archivo
     u = semilla.USUARIO_PRUEBA
     registrar_usuario(conn, u["email"], u["nombre"], u["clave"], u["rol"])
 conn.close()
