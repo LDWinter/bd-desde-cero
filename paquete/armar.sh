@@ -12,7 +12,7 @@ cp "$RAIZ"/back/{app,convertir,db,formato,historial,nodos,relaciones,semilla,usu
 cp -r "$RAIZ/back/paginas" "$DEST/back/paginas"
 grep -vi pytest "$RAIZ/back/requirements.txt" > "$DEST/back/requirements.txt"
 cp -r "$RAIZ/web" "$DEST/web"
-cp "$RAIZ"/{iniciar.py,"Iniciar (Windows).bat",iniciar.sh} "$AQUI/LEEME.txt" "$RAIZ"/docs/ejemplo-*.json "$RAIZ"/docs/ejemplo-obras.xlsx "$DEST/"
+cp "$RAIZ"/{iniciar.py,"Iniciar (Windows).bat",iniciar.sh} "$AQUI/LEEME.txt" "$RAIZ"/docs/ejemplo-*.json "$RAIZ"/docs/ejemplo-*.xlsx "$DEST/"
 cp -r "$RAIZ/docs/ejemplo-csv" "$DEST/ejemplo-csv"
 (cd "$TMP" && zip -qr nuevo.zip KnowledgeSystem && mv -f nuevo.zip "$AQUI/KnowledgeSystem.zip")  # no agrega a un zip viejo
 rm -rf "$TMP"

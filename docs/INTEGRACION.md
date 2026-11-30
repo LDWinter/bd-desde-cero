@@ -178,7 +178,9 @@ Cada CSV, o cada hoja de un Excel, es una tabla. Los encabezados no distinguen m
 - CSV: separador `,` `;` tab o `|` (se detecta solo); UTF-8 o la codificación de Excel en Windows.
   `.xls` (Excel viejo) no: guardarlo como `.xlsx`.
 - Ejemplos: `docs/ejemplo-obras.xlsx` (una hoja por tipo y una de relaciones; mismo contenido que
-  `ejemplo-obras-corregido.json`) y `docs/ejemplo-csv/` (los mismos datos que `ejemplo-import.json`).
+  `ejemplo-obras-corregido.json`), `docs/ejemplo-csv/` (los mismos datos que `ejemplo-import.json`) y
+  `docs/ejemplo-universidad.xlsx` (16 entidades y 22 relaciones, armado a mano: sin columnas `tipo` ni `id`,
+  relaciones por nombre con `Desde` / `Hasta` / `Relación`, fechas y legajos con cero adelante).
 
 `GET /api/export` (login) → `200` con todos los datos en el formato de `POST /api/import`
 (`{replace: true, sources, entities, relationships}`): reimportarlo restaura entidades, relaciones y fuentes

@@ -28,7 +28,7 @@ python3 semilla.py base.db     # crea base.db con datos de ejemplo (se puede rep
 flask --app app run             # → http://localhost:5000
 ```
 
-Verificar (desde la raíz): `pytest back -q` (107 tests) y `python3 back/probar_a.py` (41 comprobaciones de punta a
+Verificar (desde la raíz): `pytest back -q` (108 tests) y `python3 back/probar_a.py` (41 comprobaciones de punta a
 punta; tiene que terminar en `TODO OK`). Usuario de la semilla: `prueba@local` / `prueba123` (rol `admin`).
 
 ## 3. Cómo está armado (capas)
@@ -166,7 +166,7 @@ En la raíz del repo están los lanzadores: `Iniciar (Windows).bat`, `iniciar.sh
 ## 7. Pruebas
 
 ```bash
-.venv/bin/pytest back -q              # 107 passed
+.venv/bin/pytest back -q              # 108 passed
 .venv/bin/python back/probar_a.py     # 41 líneas OK y "TODO OK"
 ```
 
@@ -180,5 +180,5 @@ En la raíz del repo están los lanzadores: `Iniciar (Windows).bat`, `iniciar.sh
 | `tests/test_api_auth.py` | 15 | Por HTTP: sesión, fuentes, historial y validaciones de entidades y relaciones. |
 | `tests/test_api_nodos.py` | 19 | Por HTTP: entidades y relaciones (crear, editar, borrar, validaciones, sin login) e historial global. |
 | `tests/test_api_importar.py` | 16 | Por HTTP: exportar, importar, vaciar, borrar fuentes, tipos libres, ids que no se reutilizan y aviso de base vieja. |
-| `tests/test_api_importar_archivos.py` | 18 | Conversión de CSV y Excel (encabezados, tipos, fechas, referencias por nombre, errores) y `POST /api/import/files` con los ejemplos, todo o nada y login. |
+| `tests/test_api_importar_archivos.py` | 19 | Conversión de CSV y Excel (encabezados, tipos, fechas, referencias por nombre, errores) y `POST /api/import/files` con los ejemplos, todo o nada y login. |
 | `tests/test_vacio.py` | 1 | Que la fixture `conn` funciona. |

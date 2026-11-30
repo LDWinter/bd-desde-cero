@@ -115,6 +115,19 @@ def test_subir_excel_de_ejemplo_igual_que_el_json(cliente):
     assert nombres == sorted(e["name"] for e in original["entities"])
 
 
+def test_subir_excel_universidad_hecho_a_mano(cliente):
+    # sin columnas tipo ni id, relaciones por nombre (Desde/Hasta/Relación), fechas, legajos con 0 y una hoja vacía
+    res = _subir(cliente, [("ejemplo-universidad.xlsx", (DOCS / "ejemplo-universidad.xlsx").read_bytes())], replace="true")
+    assert res.status_code == 201, res.get_json()
+    assert (res.get_json()["entities"], res.get_json()["relationships"]) == (16, 22)
+    entidades = {e["name"]: e for e in cliente.get("/api/entities").get_json()}
+    assert {e["type"] for e in entidades.values()} == {"Facultad", "Carrera", "Materia", "Docente", "Estudiante"}
+    sosa = entidades["Pablo Sosa"]
+    assert (sosa["source"], sosa["data"]["Legajo"], sosa["data"]["Ingreso"]) == ("RR. HH.", "00321", "2012-03-01")
+    tipos = {r["type"] for r in cliente.get("/api/relationships").get_json()}
+    assert {"pertenece a", "dicta", "requiere", "relacionado con"} <= tipos
+
+
 def test_subir_json_y_sumar_sin_replace(cliente):
     antes = len(cliente.get("/api/entities").get_json())
     json_ = json.dumps({"entities": [{"id": "x", "type": "Persona", "name": "Xime"}]}).encode()

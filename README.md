@@ -15,7 +15,7 @@ historial de cambios, y lo sirve con una API HTTP/JSON.
 | `docs/INTEGRACION.md` | **Referencia de la API**: cada ruta con lo que recibe, lo que devuelve y sus errores |
 | `docs/modelo_relacional.md` | Las 6 tablas; diagrama en `docs/der.drawio` y `docs/der.drawio.png` |
 | `docs/ejemplo-*.json` | Archivos de ejemplo para `POST /api/import`; `docs/guion-ejemplo-obras.md` explica el de obras |
-| `docs/ejemplo-obras.xlsx`, `docs/ejemplo-csv/` | Los mismos ejemplos en Excel y CSV, para cargar en `http://127.0.0.1:5001/cargar-archivos` |
+| `docs/ejemplo-obras.xlsx`, `docs/ejemplo-universidad.xlsx`, `docs/ejemplo-csv/` | Ejemplos en Excel y CSV, para cargar en `http://127.0.0.1:5001/cargar-archivos` |
 | `respaldar.sh` | Sube un zip del proyecto a Drive (necesita `rclone` configurado) |
 
 ## Arrancar
@@ -28,6 +28,6 @@ Para desarrollar el back:
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r back/requirements.txt
 python3 back/semilla.py back/base.db   # base con datos de ejemplo y el usuario prueba@local / prueba123
-pytest back -q && python3 back/probar_a.py   # 107 tests y "TODO OK"
+pytest back -q && python3 back/probar_a.py   # 108 tests y "TODO OK"
 cd back && flask --app app run         # http://localhost:5000 (rutas en docs/INTEGRACION.md)
 ```

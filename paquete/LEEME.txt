@@ -27,7 +27,8 @@ Abrir http://127.0.0.1:5001/cargar-archivos (con la sesión iniciada) y elegir u
 - Entidades: columna "nombre" obligatoria; "id", "tipo" y "fuente" opcionales (sin "tipo", el tipo es el
   nombre del archivo o de la hoja). Las demás columnas son los datos de cada entidad.
 - Relaciones: columnas "origen" y "destino" (id o nombre de la entidad) y "tipo" opcional.
-Ejemplos: ejemplo-obras.xlsx (la constructora en Excel) y la carpeta ejemplo-csv.
+Ejemplos: ejemplo-obras.xlsx (la constructora en Excel), ejemplo-universidad.xlsx (una facultad, armado
+a mano sin columnas tipo ni id) y la carpeta ejemplo-csv.
 
 RESPALDAR Y RESTAURAR
 Los datos quedan en la carpeta "datos". Para respaldarlos: cerrar la app y copiar esa carpeta.
