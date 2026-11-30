@@ -159,6 +159,27 @@ vez, en su nodo de origen. Sin login, `401`.
   `docs/ejemplo-obras.json` (34 y 41; guion en `docs/guion-ejemplo-obras.md`) y
   `docs/ejemplo-obras-corregido.json` (36 y 41).
 
+`POST /api/import/files` (login) hace lo mismo con **archivos CSV, Excel (`.xlsx`) o JSON** subidos como
+`multipart/form-data`: campo `files` (uno o varios; se juntan en una sola importación, todo o nada) y campo
+`replace` (`"true"` o `"false"`, por defecto `"false"`). Responde igual que `POST /api/import`; un archivo mal
+armado da `400` con el archivo y la fila (`personas.csv, fila 4: el nombre está vacío`), y más de 20 MB, `413`.
+La página `GET /cargar-archivos` (con la sesión de la app) permite elegirlos o arrastrarlos.
+
+Cada CSV, o cada hoja de un Excel, es una tabla. Los encabezados no distinguen mayúsculas ni tildes.
+
+- **Entidades** (una fila por entidad): `nombre` (o `name`, `titulo`) obligatoria; `id` (o `codigo`) opcional,
+  si falta se usa el nombre; `tipo` opcional, si falta es el nombre del archivo CSV o de la hoja; `fuente`
+  opcional, si falta es el nombre del archivo. Las demás columnas van a `data` (las celdas vacías se omiten).
+- **Relaciones** (la tabla tiene columnas `origen` y `destino`, o `sourceId` y `targetId`): cada una es el id o
+  el nombre de una entidad del archivo, o el id de una que ya existe (`cli-1`); `tipo` opcional, por defecto
+  `"relacionado con"`.
+- Valores: los números se guardan como número salvo los que empiezan con 0 (`0351 555` queda como texto); las
+  fechas de Excel quedan como `2026-03-01`; verdadero/falso como `"sí"`/`"no"`.
+- CSV: separador `,` `;` tab o `|` (se detecta solo); UTF-8 o la codificación de Excel en Windows.
+  `.xls` (Excel viejo) no: guardarlo como `.xlsx`.
+- Ejemplos: `docs/ejemplo-obras.xlsx` (una hoja por tipo y una de relaciones; mismo contenido que
+  `ejemplo-obras-corregido.json`) y `docs/ejemplo-csv/` (los mismos datos que `ejemplo-import.json`).
+
 `GET /api/export` (login) → `200` con todos los datos en el formato de `POST /api/import`
 (`{replace: true, sources, entities, relationships}`): reimportarlo restaura entidades, relaciones y fuentes
 (con su tipo, estado y fecha). No incluye el historial ni conserva los ids; para una copia exacta, copiar la

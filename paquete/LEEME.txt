@@ -21,6 +21,14 @@ Empieza vacío. Ir a Fuentes → Importar JSON y elegir uno de los archivos de e
 - ejemplo-import.json           → un ejemplo chico de personas y proyectos
 Los tres traen "Reemplazar los datos actuales": cada importación deja solo ese archivo.
 
+CARGAR CSV O EXCEL
+Abrir http://127.0.0.1:5001/cargar-archivos (con la sesión iniciada) y elegir uno o varios archivos
+.csv, .xlsx o .json. Cada CSV, o cada hoja del Excel, es una tabla:
+- Entidades: columna "nombre" obligatoria; "id", "tipo" y "fuente" opcionales (sin "tipo", el tipo es el
+  nombre del archivo o de la hoja). Las demás columnas son los datos de cada entidad.
+- Relaciones: columnas "origen" y "destino" (id o nombre de la entidad) y "tipo" opcional.
+Ejemplos: ejemplo-obras.xlsx (la constructora en Excel) y la carpeta ejemplo-csv.
+
 RESPALDAR Y RESTAURAR
 Los datos quedan en la carpeta "datos". Para respaldarlos: cerrar la app y copiar esa carpeta.
 Para restaurarlos: cerrar la app y volver a poner la carpeta copiada en su lugar.

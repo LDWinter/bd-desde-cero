@@ -1,0 +1,8 @@
+origen,destino,tipo
+ana,diseno,pertenece a
+bruno,sistemas,pertenece a
+carla,sistemas,pertenece a
+carla,web,lidera
+bruno,web,trabaja en
+ana,app,trabaja en
+web,app,comparte código con

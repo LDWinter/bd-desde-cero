@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargar archivos · Knowledge System</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2230; --muted:#5d6575; --line:#e2e5eb; --accent:#2f5bd3;
+          --ok:#1f8a4c; --ok-bg:#e5f4ec; --bad:#b3261e; --bad-bg:#fbe6e4; --code:#eef0f4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b1f27; --text:#e6e8ee; --muted:#9aa2b2;
+          --line:#2c323d; --accent:#7d9cf5; --ok:#5cc98b; --ok-bg:#173325; --bad:#f08a80; --bad-bg:#3d1c1a; --code:#262b35; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+  .zona { border:2px dashed var(--line); border-radius:10px; padding:26px; text-align:center; cursor:pointer; }
+  .zona.encima { border-color:var(--accent); }
+  ul { margin:8px 0 0; padding-left:20px; }
+  label { display:flex; gap:8px; align-items:center; margin:14px 0; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 18px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .msg { margin-top:14px; padding:10px 12px; border-radius:8px; display:none; }
+  .msg.ok { display:block; color:var(--ok); background:var(--ok-bg); }
+  .msg.bad { display:block; color:var(--bad); background:var(--bad-bg); }
+  code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:13px; }
+  a { color:var(--accent); }
+  table { border-collapse:collapse; font-size:13.5px; width:100%; }
+  td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cargar archivos</h1>
+  <p class="sub">CSV, Excel (.xlsx) o JSON. Se pueden elegir varios a la vez: se cargan juntos, todo o nada. · <a href="/">Volver a la app</a></p>
+
+  <div class="card" id="sin-sesion" hidden>
+    Hace falta iniciar sesión. <a href="/login">Iniciá sesión</a> y después volvé a esta página.
+  </div>
+
+  <form class="card" id="formulario" hidden>
+    <div class="zona" id="zona">Arrastrá los archivos acá o hacé clic para elegirlos
+      <input type="file" id="archivos" name="files" multiple accept=".csv,.xlsx,.json" hidden>
+    </div>
+    <ul id="lista"></ul>
+    <label><input type="checkbox" id="replace"> Reemplazar los datos actuales (borra todo antes de cargar)</label>
+    <button type="submit" id="enviar" disabled>Cargar</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <div class="card">
+    <b>Formato de las tablas</b> (cada CSV, o cada hoja de un Excel, es una tabla)
+    <table style="margin-top:8px">
+      <tr><td><b>Entidades</b></td><td>Columna <code>nombre</code> obligatoria. Opcionales: <code>id</code>, <code>tipo</code>
+        (si falta, el tipo es el nombre del archivo o de la hoja) y <code>fuente</code>. Las demás columnas son los datos de la entidad.</td></tr>
+      <tr><td><b>Relaciones</b></td><td>Columnas <code>origen</code> y <code>destino</code> (id o nombre de la entidad) y
+        <code>tipo</code> opcional (por defecto «relacionado con»).</td></tr>
+      <tr><td><b>JSON</b></td><td>El mismo formato que «Importar JSON» y que exporta la app.</td></tr>
+    </table>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let elegidos = [];
+
+  function mostrar(texto, ok) { const m = $("msg"); m.textContent = texto; m.className = "msg " + (ok ? "ok" : "bad"); }
+  function actualizar() {
+    $("lista").innerHTML = "";
+    for (const f of elegidos) { const li = document.createElement("li"); li.textContent = `${f.name} (${Math.ceil(f.size / 1024)} KB)`; $("lista").append(li); }
+    $("enviar").disabled = elegidos.length === 0;
+  }
+
+  fetch("/api/auth/me", { credentials: "same-origin" }).then((r) => {
+    $(r.ok ? "formulario" : "sin-sesion").hidden = false;
+  });
+
+  $("zona").addEventListener("click", () => $("archivos").click());
+  $("archivos").addEventListener("change", (e) => { elegidos = [...e.target.files]; actualizar(); });
+  $("zona").addEventListener("dragover", (e) => { e.preventDefault(); $("zona").classList.add("encima"); });
+  $("zona").addEventListener("dragleave", () => $("zona").classList.remove("encima"));
+  $("zona").addEventListener("drop", (e) => {
+    e.preventDefault(); $("zona").classList.remove("encima"); elegidos = [...e.dataTransfer.files]; actualizar();
+  });
+
+  $("formulario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("replace").checked && !confirm("Se van a borrar todos los datos actuales antes de cargar. ¿Seguir?")) return;
+    const datos = new FormData();
+    for (const f of elegidos) datos.append("files", f);
+    datos.append("replace", $("replace").checked ? "true" : "false");
+    $("enviar").disabled = true; mostrar("Cargando…", true);
+    try {
+      const r = await fetch("/api/import/files", { method: "POST", body: datos, credentials: "same-origin" });
+      const cuerpo = await r.json().catch(() => ({}));
+      if (r.ok) mostrar(`Listo: ${cuerpo.entities} entidades y ${cuerpo.relationships} relaciones cargadas.`, true);
+      else if (r.status === 401) { mostrar("La sesión venció: volvé a iniciar sesión.", false); }
+      else mostrar(cuerpo.error || `Error ${r.status}`, false);
+    } catch (err) {
+      mostrar("No se pudo conectar con el servidor.", false);
+    } finally { $("enviar").disabled = elegidos.length === 0; }
+  });
+</script>
+</body>
+</html>

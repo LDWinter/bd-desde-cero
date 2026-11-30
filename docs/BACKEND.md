@@ -28,7 +28,7 @@ python3 semilla.py base.db     # crea base.db con datos de ejemplo (se puede rep
 flask --app app run             # → http://localhost:5000
 ```
 
-Verificar (desde la raíz): `pytest back -q` (89 tests) y `python3 back/probar_a.py` (41 comprobaciones de punta a
+Verificar (desde la raíz): `pytest back -q` (107 tests) y `python3 back/probar_a.py` (41 comprobaciones de punta a
 punta; tiene que terminar en `TODO OK`). Usuario de la semilla: `prueba@local` / `prueba123` (rol `admin`).
 
 ## 3. Cómo está armado (capas)
@@ -134,7 +134,8 @@ en la misma transacción** (`with conn:`). Si algo falla a mitad, no queda nada 
 | `rutas_nodos.py` | `/api/entities` y `/api/relationships`. |
 | `rutas_historial.py` | `GET /api/entities/<id>/history` y `GET /api/history`. |
 | `rutas_fuentes.py` | `GET /api/sources`. |
-| `rutas_importar.py` | `GET /api/export`, `POST /api/import`, `DELETE /api/data` y `DELETE /api/sources/<id>`. |
+| `rutas_importar.py` | `GET /api/export`, `POST /api/import`, `POST /api/import/files` (CSV, Excel o JSON), la página `GET /cargar-archivos`, `DELETE /api/data` y `DELETE /api/sources/<id>`. |
+| `convertir.py` | Convierte CSV, Excel (`.xlsx`, con openpyxl) y JSON subidos al formato de `POST /api/import`. |
 | `semilla.py` | Carga datos de ejemplo: 3 fuentes, 14 nodos, 15 relaciones y el usuario de prueba. `python semilla.py base.db` borra y recarga. |
 | `consultas.sql` | Tres consultas de práctica sobre la semilla (JOIN, vecinos con UNION, conteo por tipo). No las usa la app. |
 | `probar_a.py` | Prueba de punta a punta sobre una base temporal: funciones y rutas. |
@@ -151,7 +152,7 @@ En la raíz del repo están los lanzadores: `Iniciar (Windows).bat`, `iniciar.sh
 - `iniciar.py`: una sola app Flask sirve la API y el front compilado (`web/`), en `http://127.0.0.1:5001`
   (variable `PUERTO` para cambiarlo; `SIN_NAVEGADOR=1` para que no abra el navegador).
 - La primera vez crea `datos/base.db` vacía con el usuario `prueba@local` / `prueba123` y una clave de sesión
-  propia en `datos/clave-sesion.txt`. Los datos se cargan desde el front (Fuentes → Importar JSON).
+  propia en `datos/clave-sesion.txt`. Los datos se cargan desde el front (Fuentes → Importar JSON) o, en CSV / Excel, desde `/cargar-archivos`.
 - Una ruta `/api/...` que no existe responde 404 en JSON; cualquier otra ruta desconocida devuelve la página
   del front (es una aplicación de una sola página).
 - `Iniciar (Windows).bat` e `iniciar.sh` crean el entorno virtual `.venv` e instalan `back/requirements.txt`
@@ -165,7 +166,7 @@ En la raíz del repo están los lanzadores: `Iniciar (Windows).bat`, `iniciar.sh
 ## 7. Pruebas
 
 ```bash
-.venv/bin/pytest back -q              # 89 passed
+.venv/bin/pytest back -q              # 107 passed
 .venv/bin/python back/probar_a.py     # 41 líneas OK y "TODO OK"
 ```
 
@@ -179,4 +180,5 @@ En la raíz del repo están los lanzadores: `Iniciar (Windows).bat`, `iniciar.sh
 | `tests/test_api_auth.py` | 15 | Por HTTP: sesión, fuentes, historial y validaciones de entidades y relaciones. |
 | `tests/test_api_nodos.py` | 19 | Por HTTP: entidades y relaciones (crear, editar, borrar, validaciones, sin login) e historial global. |
 | `tests/test_api_importar.py` | 16 | Por HTTP: exportar, importar, vaciar, borrar fuentes, tipos libres, ids que no se reutilizan y aviso de base vieja. |
+| `tests/test_api_importar_archivos.py` | 18 | Conversión de CSV y Excel (encabezados, tipos, fechas, referencias por nombre, errores) y `POST /api/import/files` con los ejemplos, todo o nada y login. |
 | `tests/test_vacio.py` | 1 | Que la fixture `conn` funciona. |

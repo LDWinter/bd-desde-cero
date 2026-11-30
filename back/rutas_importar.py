@@ -1,8 +1,12 @@
-"""Exportar e importar un JSON (todo o nada; entities[].id es una referencia local del archivo), vaciar datos y borrar fuentes."""
+"""Exportar e importar (JSON, o archivos CSV / Excel / JSON; todo o nada; entities[].id es una referencia
+local del archivo), vaciar datos y borrar fuentes."""
 import sqlite3
 
-from flask import Blueprint, g, jsonify, request
+from pathlib import Path
 
+from flask import Blueprint, g, jsonify, request, send_from_directory
+
+from convertir import ErrorDeArchivo, desde_archivos
 from formato import SELECT_RELACION, a_entity, a_relationship, id_front
 from nodos import insertar_nodo, listar_nodos, obtener_nodo
 from relaciones import insertar_relacion
@@ -13,6 +17,8 @@ from rutas_nodos import _buscar, _validar_entity
 bp = Blueprint("importar", __name__)
 
 FUENTE_IMPORTADA = "Importado"
+TAMANIO_MAXIMO = 20 * 1024 * 1024  # suma de los archivos de /api/import/files
+PAGINAS = Path(__file__).with_name("paginas")
 TABLAS_DE_DATOS = ("historial", "relaciones", "nodos", "fuentes", "tipos_nodo")  # en este orden por las FK
 
 
@@ -63,7 +69,38 @@ def _validar(datos):
 @bp.post("/api/import")
 @requiere_login
 def importar():
-    datos = request.get_json(silent=True)
+    return _importar(request.get_json(silent=True))
+
+
+@bp.post("/api/import/files")
+@requiere_login
+def importar_archivos():
+    """Igual que /api/import, pero con archivos CSV, Excel (.xlsx) o JSON subidos como multipart/form-data.
+
+    Campos: `files` (uno o varios archivos; se juntan en una sola importación) y `replace` ("true" o "false").
+    El formato de las tablas está en convertir.py y en docs/INTEGRACION.md.
+    """
+    archivos = [(f.filename or "archivo", f.read()) for f in request.files.getlist("files") if f]
+    if sum(len(c) for _, c in archivos) > TAMANIO_MAXIMO:
+        return jsonify({"error": "los archivos superan los 20 MB"}), 413
+    replace = request.form.get("replace", "false").strip().lower()
+    if replace not in ("true", "false"):
+        return jsonify({"error": "replace tiene que ser true o false"}), 400
+    try:
+        datos = desde_archivos(archivos)
+    except ErrorDeArchivo as e:
+        return jsonify({"error": str(e)}), 400
+    datos["replace"] = replace == "true"
+    return _importar(datos)
+
+
+@bp.get("/cargar-archivos")
+def pagina_cargar_archivos():
+    """Página para subir CSV / Excel / JSON (la web compilada solo importa JSON). La sesión es la misma de la app."""
+    return send_from_directory(PAGINAS, "cargar-archivos.html")
+
+
+def _importar(datos):
     problema = _validar(datos)
     if problema:
         return jsonify({"error": problema}), 400
