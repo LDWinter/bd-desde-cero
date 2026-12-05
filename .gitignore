@@ -17,3 +17,7 @@ tareas/
 docs/PARA-OZIEL.md
 docs/prueba-humo.md
 respaldar.sh
+
+# Secretos
+.env
+.env.*
