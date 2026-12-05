@@ -7,11 +7,7 @@ __pycache__/
 .$*
 .pytest_cache/
 
-# Archivos para IAs/Claude (no van al repo)
-graphify-out/
-PUNTO-DE-GUARDADO.md
-CLAUDE.md
-.claude/
+# Archivos locales (no van al repo)
 docs/analisis/
 paquete/KnowledgeSystem.zip
 datos/
